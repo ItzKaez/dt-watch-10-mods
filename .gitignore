@@ -12,3 +12,6 @@ venv/
 # except the small silent mp3 that goes on the watch
 !watch-files/ring/drain.mp3
 apps/examples/*/icon.png
+.env
+.env.*
+.vercel/

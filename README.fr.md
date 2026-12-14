@@ -19,6 +19,7 @@ Patchs de firmware, méthode d'installation et outils pour créer des applis sur
 | Réveil vibreur | Aucun son. La vibration démarre doucement, monte pendant 30 s, puis donne des impulsions fortes et irrégulières (pour ne pas s'y habituer) jusqu'à 90 s. L'écran reste allumé. | Utilisé tous les jours |
 | Appels silencieux | Les appels entrants font seulement **vibrer**, la montre ne joue plus de sonnerie. | Utilisé tous les jours |
 | Arrêt par appui long | Le réveil ne s'arrête qu'en gardant le doigt **1,5 s** sur l'écran ; un toucher bref ou un glissement ne fait rien. Le bouton latéral l'arrête toujours. | Testé |
+| Dictée vocale | Appli **Dictation** : on touche, on parle jusqu'à 30 s, on retouche, et le texte s'affiche sur la montre. L'audio passe par Wear Pro vers votre propre relais gratuit (Vercel) puis Whisper (Groq). Voir [dictation-relay/](dictation-relay/README.md). | Testé (≈95 % des mots de près, ≈80 % en parlant vite et de loin) |
 | Applis maison | Écrire ses propres applis Glyphix (JS + un petit langage Python pour les écrans) et les installer avec son propre identifiant. | Testé (compteur, lampe) |
 
 Pas encore fait : curseurs luminosité / volume dans le centre de contrôle (code natif), réveil intelligent selon les phases de sommeil (essai décrit dans [docs/firmware-notes.md](docs/firmware-notes.md), il n'a pas marché).
