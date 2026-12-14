@@ -41,3 +41,44 @@ Never put the key or the token in the code or in a published `.pkg`.
 `relay_local.py` does the same thing with only the Python standard library, which is handy to test on your computer.
 But on iPhone the watch's traffic goes through Wear Pro, and in our tests requests to a local network address never
 arrived; a public HTTPS endpoint works anywhere (Wi-Fi or mobile data).
+
+## Talk to your Hermes agent
+
+`POST /api/hermes` does the same transcription, then sends the text to your own agent and returns its reply.
+It is built for [Hermes Agent](https://github.com/NousResearch/hermes-agent)'s API server, but any
+OpenAI-compatible `/v1/chat/completions` endpoint works.
+
+```
+POST /api/hermes   {"audio": "<base64>", "format": "opus", "langue": "fr", "historique": [{"role": "user", "content": "..."}, ...]}
+                   (or {"texte": "..."} instead of audio, handy for testing)
+-> {"ok": true, "question": "what Whisper heard", "reponse": "the agent's reply"}
+```
+
+The watch keeps the last 8 messages and sends them back each time, because the chat completions API is stateless.
+A short system prompt asks for 2 to 4 sentences without markdown, so the reply fits a small screen
+(`HERMES_SYSTEM` to change it).
+
+1. On the machine running Hermes, add to `~/.hermes/.env`, then restart the gateway (`hermes gateway`):
+   ```
+   API_SERVER_ENABLED=true
+   API_SERVER_KEY=<long random string>
+   ```
+   The API server listens on `127.0.0.1:8642`. It gives full access to the agent and its tools (including the
+   terminal), so keep the key secret and never expose it without the key.
+2. Put it behind HTTPS with a reverse proxy, for example Caddy, forwarding only the API:
+   ```
+   agent.example.com {
+       @api path /v1/* /health
+       handle @api {
+           reverse_proxy 127.0.0.1:8642
+       }
+       handle {
+           respond 404
+       }
+   }
+   ```
+3. In Vercel, add `HERMES_URL` = `https://agent.example.com/v1` and `HERMES_API_KEY` = the same key
+   (optional: `HERMES_MODEL`, default `hermes-agent`), then redeploy.
+4. Build the app: `python apps/examples/hermes/build.py https://<your-relay>.vercel.app/api/hermes <DICTEE_TOKEN>`.
+
+Note: the agent really acts on what you say. Saying "remind me to buy bread tomorrow" creates a real reminder.

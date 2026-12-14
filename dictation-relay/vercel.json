@@ -1,1 +1,1 @@
-{ "functions": { "api/transcrire.js": { "maxDuration": 60 } } }
+{ "functions": { "api/transcrire.js": { "maxDuration": 60 }, "api/hermes.js": { "maxDuration": 60 } } }

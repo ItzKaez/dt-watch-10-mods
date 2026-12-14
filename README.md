@@ -22,6 +22,7 @@ Custom firmware patches, an install method and an app SDK for the **DTNO.1 DT Wa
 | Silent calls | Incoming calls only **vibrate**; the watch never plays a ringtone. | Daily use |
 | Long-press stop | The alarm stops only after holding a finger on the screen for **1.5 s**; a brief touch or swipe does nothing. The side button still stops it. | Tested |
 | Voice dictation | **Dictation** app: tap, speak up to 30 s, tap again; the text appears on the watch. Audio goes through Wear Pro to your own free relay (Vercel) and Whisper (Groq). See [dictation-relay/](dictation-relay/README.md). | Tested (≈95 % words right up close, ≈80 % fast and from a distance) |
+| Talk to your AI agent | **Hermes** app: it listens as soon as it opens, tap to send; the reply from your own [Hermes Agent](https://github.com/NousResearch/hermes-agent) (or any OpenAI-compatible API) shows on the watch, page by page, and the conversation keeps its context. Same relay, route `/api/hermes`. See [dictation-relay/](dictation-relay/README.md#talk-to-your-hermes-agent). | Tested (reply in 5 to 15 s) |
 | Custom apps | Write your own Glyphix apps (JS + a Python DSL for the screens) and install them with your own app ID. | Tested (counter, torch) |
 
 Not done / not working yet: brightness and volume sliders in the control center (native code), a sleep-phase "smart alarm" (an attempt is described in [docs/firmware-notes.md](docs/firmware-notes.md) but it did not work).
@@ -51,8 +52,8 @@ Then follow [docs/install-ota.md](docs/install-ota.md).
 ```
 firmware/         fetch_official.py, build.py, AOTA/LZMA/sdfs tools, patches/ (one file per mod)
 ota-relay/        mitmproxy addon that serves your OTA to Wear Pro
-apps/             Glyphix .pkg builder, screen template compiler (ui.py), installer, examples/ (counter, torch, dictation)
-dictation-relay/  serverless relay (Vercel) between the Dictation app and Whisper, + a local test version
+apps/             Glyphix .pkg builder, screen template compiler (ui.py), installer, examples/ (counter, torch, dictation, hermes)
+dictation-relay/  serverless relay (Vercel) between the Dictation / Hermes apps and Whisper (+ your agent), + a local test version
 tools/            AT command sender, Thumb disassembly helpers
 watch-files/      small silent MP3 (optional, see docs)
 docs/             hardware, firmware format, install, apps, reverse-engineering notes
