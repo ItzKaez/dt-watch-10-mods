@@ -1,0 +1,8 @@
+# firmware/build.py
+keystone-engine
+capstone
+# apps (icons) and tools
+pillow
+pyserial
+# OTA relay (install in its own virtualenv if you prefer)
+mitmproxy
