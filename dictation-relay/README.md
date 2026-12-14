@@ -82,3 +82,13 @@ A short system prompt asks for 2 to 4 sentences without markdown, so the reply f
 4. Build the app: `python apps/examples/hermes/build.py https://<your-relay>.vercel.app/api/hermes <DICTEE_TOKEN>`.
 
 Note: the agent really acts on what you say. Saying "remind me to buy bread tomorrow" creates a real reminder.
+
+### Spoken replies
+
+`GET /api/voix?t=<text>&k=<DICTEE_TOKEN>` returns the text as an MP3 (Microsoft Edge neural voice through the
+`msedge-tts` package, no key needed). The token goes in the URL because the watch's audio player cannot send headers.
+The route answers `Range` requests and lets the Vercel CDN cache the result for 10 minutes.
+Optional variables: `TTS_VOIX` (default `fr-FR-HenriNeural`) and `TTS_VITESSE` (default `+10%`).
+
+The app downloads the MP3 first (`@system.request` download) and plays the local file: when the player streams the
+URL itself, it makes about five range requests, each one going over Bluetooth through the phone.

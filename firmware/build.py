@@ -12,6 +12,8 @@ Mods (all enabled by default, each can be turned off):
   calls        incoming calls vibrate only, the watch no longer plays a ringtone (patches/call_silent.py)
   long-press   the alarm only stops after holding a finger on the screen for 1.5 s (a short tap or swipe
                does nothing); the side button still stops it (patches/alarm_long_press.py)
+  call-leave   during a call, swipe right to leave the call screen and use the watch; the call goes on
+               on the phone (patches/call_leave.py)
 
 Every patch first checks the exact original bytes it replaces and the script checks that no byte
 outside the expected zones changed, so it refuses to run on any other firmware.
@@ -23,7 +25,7 @@ import argparse, hashlib, os, struct, sys, time, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import aota as m
-from patches import alarm_ramp_screen as pa, call_silent as cs, alarm_long_press as st
+from patches import alarm_ramp_screen as pa, call_silent as cs, alarm_long_press as st, call_leave as cl
 
 B = m.BASE
 
@@ -72,6 +74,7 @@ def build(ota, mods, version_code, version_name):
     if 'alarm' in mods: zones += patch_alarm(a)
     if 'calls' in mods: zones += cs.apply(a)
     if 'long-press' in mods: zones += st.apply(a)
+    if 'call-leave' in mods: zones += cl.apply(a)
     app2 = m.app_fix_sums(bytes(a))
     diff = [i for i in range(len(app)) if app[i] != app2[i]]
     bad = [hex(B + i) for i in diff if not any(x0 <= i < x1 for x0, x1 in zones)]
@@ -99,6 +102,7 @@ def main():
     p.add_argument('--no-alarm', action='store_true')
     p.add_argument('--no-calls', action='store_true')
     p.add_argument('--no-long-press', action='store_true')
+    p.add_argument('--no-call-leave', action='store_true')
     p.add_argument('--version-code', type=lambda s: int(s, 0), default=0x10001,
                    help='OTA package version, must be > the one installed (official 0x10000). Default 0x10001')
     p.add_argument('--version-name', default='1.00_' + time.strftime('%y%m%d%H%M'),
@@ -110,10 +114,11 @@ def main():
     if h != m.OFFICIAL_SHA256:
         sys.exit(f'Not the official V1.55.13 OTA (sha256 {h}). Refusing to patch an unknown firmware.')
     assert len(args.version_name) == 15, 'version name must be 15 characters, e.g. 1.00_2612142200'
-    mods = {'alarm', 'calls', 'long-press'}
+    mods = {'alarm', 'calls', 'long-press', 'call-leave'}
     if args.no_alarm: mods.discard('alarm')
     if args.no_calls: mods.discard('calls')
     if args.no_long_press: mods.discard('long-press')
+    if args.no_call_leave: mods.discard('call-leave')
     ota2 = build(ota, mods, args.version_code, args.version_name)
     open(args.out, 'wb').write(ota2)
     print(f'OK -> {args.out}  {len(ota2)} bytes  crc32 {zlib.crc32(ota2):#010x}  package version {args.version_code:#x}')
